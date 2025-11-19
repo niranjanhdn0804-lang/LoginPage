@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>View localStorage users</title>
+    <style>table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:6px}</style>
+  </head>
+  <body>
+    <h1>Users (from localStorage)</h1>
+    <p>This page reads keys that start with <code>user:</code> and displays stored user info.</p>
+    <div id="content"></div>
+
+    <script>
+      function mask(s){ return s ? s.replace(/./g,'*') : '' }
+      const content = document.getElementById('content');
+      const entries = [];
+      for (let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (k && k.startsWith('user:')){
+          try{
+            const parsed = JSON.parse(localStorage.getItem(k));
+            const email = k.slice('user:'.length);
+            entries.push({ email, username: parsed.username || '', password: parsed.password || '' });
+          } catch(e) {
+            // skip invalid JSON
+          }
+        }
+      }
+
+      if (!entries.length) {
+        content.innerHTML = '<p>No users found in localStorage (keys starting with <code>user:</code>).</p>';
+      } else {
+        let html = '<table><thead><tr><th>Email</th><th>Username</th><th>Password (masked)</th></tr></thead><tbody>';
+        for (const e of entries){
+          html += `<tr><td>${escapeHtml(e.email)}</td><td>${escapeHtml(e.username)}</td><td>${escapeHtml(mask(e.password))}</td></tr>`;
+        }
+        html += '</tbody></table>';
+        content.innerHTML = html;
+      }
+
+      function escapeHtml(s){
+        return String(s)
+          .replace(/&/g,'&amp;')
+          .replace(/</g,'&lt;')
+          .replace(/>/g,'&gt;')
+          .replace(/"/g,'&quot;')
+          .replace(/'/g,'&#39;');
+      }
+    </script>
+  </body>
+</html>
